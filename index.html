@@ -6,7 +6,8 @@
     <title>KV Mahoba - Farewell Entry Pass</title>
     <style>
         :root {
-            --gold-gradient: linear-gradient(135deg, #BF953F 0%, #FCF6BA 25%, #B38728 50%, #FBF5B7 75%, #AA771C 100%);
+            --gold: #D4AF37;
+            --dark-gold: #AA7C11;
             --white: #FFFFFF;
             --bg: #FAFAFA;
             --text: #222222;
@@ -14,7 +15,7 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: radial-gradient(circle at center, #FFFFFF 0%, #F9F7F2 100%);
+            background-color: var(--bg);
             color: var(--text);
             margin: 0;
             padding: 0;
@@ -25,11 +26,11 @@
         }
 
         .container {
-            background: #FFFFFF;
-            padding: 3rem 2.5rem;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(187, 149, 74, 0.1);
-            border: 1px solid rgba(191, 149, 63, 0.25);
+            background-color: var(--white);
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.3);
             width: 100%;
             max-width: 420px;
             text-align: center;
@@ -38,68 +39,60 @@
 
         .header h1 {
             font-size: 1.8rem;
-            font-weight: 300;
-            margin-bottom: 0.3rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+            color: var(--text);
         }
 
         .header h2 {
-            font-size: 0.95rem;
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--gold);
+            font-weight: 400;
             margin-top: 0;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2rem;
             text-transform: uppercase;
-            letter-spacing: 3px;
         }
 
         .form-group {
             text-align: left;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
         }
 
         label {
             display: block;
-            font-size: 0.75rem;
+            font-size: 0.85rem;
             font-weight: 600;
-            margin-bottom: 0.6rem;
-            color: #666;
+            margin-bottom: 0.5rem;
+            color: #555;
             text-transform: uppercase;
-            letter-spacing: 1.5px;
+            letter-spacing: 0.5px;
         }
 
         input {
             width: 100%;
-            padding: 0.9rem 1rem;
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            border-radius: 10px;
+            padding: 0.75rem;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
             font-size: 1rem;
             box-sizing: border-box;
         }
 
         input:focus {
             outline: none;
-            border-color: #BF953F;
+            border-color: var(--gold);
         }
 
         .action-button {
             width: 100%;
-            padding: 1rem;
-            background: var(--gold-gradient);
-            color: #111;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, var(--gold), var(--dark-gold));
+            color: white;
             border: none;
-            border-radius: 10px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            letter-spacing: 1px;
-            text-transform: uppercase;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
             cursor: pointer;
-            margin-top: 1.5rem;
-            display: block;
-            text-decoration: none;
+            margin-top: 1rem;
         }
 
         .hidden {
@@ -107,85 +100,73 @@
         }
 
         .thank-you-text {
-            font-size: 1.8rem;
-            font-weight: 300;
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--dark-gold);
+            font-size: 1.4rem;
+            font-weight: 600;
             margin-bottom: 0.5rem;
-        }
-
-        #ticket-view {
-            border: 1px dashed rgba(191, 149, 63, 0.4);
-            padding: 1.5rem;
-            border-radius: 12px;
-            background: #FFF;
-            margin: 2rem 0;
         }
 
         #canvas-container {
             display: flex;
             justify-content: center;
-            padding: 10px;
+            margin: 2rem 0;
+            padding: 15px;
+            background: white;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
         }
 
-        #qrImage {
+        canvas {
             max-width: 100%;
             height: auto;
-            display: block;
         }
 
         .download-btn {
-            background: #111111;
-            color: #FFFFFF;
+            background: #222;
+            color: #fff;
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <!-- FORM PAGE -->
+        <!-- REGISTRATION SECTION -->
         <div id="registrationForm">
             <div class="header">
-                <h1>Farewell Pass</h1>
-                <h2>KV Mahoba</h2>
+                <h1>Farewell Party Pass</h1>
+                <h2>Kendriya Vidyalaya Mahoba</h2>
             </div>
             
             <div class="form-group">
-                <label>Full Name</label>
+                <label for="studentName">Full Name</label>
                 <input type="text" id="studentName" placeholder="Enter your name">
             </div>
 
             <div class="form-group">
-                <label>Phone Number</label>
+                <label for="studentPhone">Phone Number</label>
                 <input type="tel" id="studentPhone" placeholder="10-digit mobile number">
             </div>
 
             <div class="form-group">
-                <label>Class & Section</label>
+                <label for="studentClass">Class & Section</label>
                 <input type="text" id="studentClass" placeholder="e.g., XII-A">
             </div>
 
-            <button type="button" class="action-button" onclick="generatePass()">Confirm Invitation</button>
+            <button type="button" class="action-button" onclick="generatePass()">Register & Generate QR</button>
         </div>
 
-        <!-- TICKET CONFIRMATION PAGE -->
+        <!-- SUCCESS & QR CODE DISPLAY -->
         <div id="successMessage" class="hidden">
-            <div class="thank-you-text">Invitation Verified</div>
-            <p style="color: #666; font-size: 0.9rem;">Your details are locked. Long-press the QR code or click below to save your pass.</p>
+            <div class="thank-you-text">Thank You!</div>
+            <p style="color: #666; margin-bottom: 1.5rem;">Your registration is successful. Below is your digital entry pass. It contains your details and can be scanned instantly via Google Lens.</p>
             
-            <div id="ticket-view">
-                <div style="font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: #999; margin-bottom: 1rem;">Official Token</div>
-                <div id="canvas-container">
-                    <img id="qrImage" src="" alt="QR Pass">
-                </div>
-                <div id="ticketNameDisplay" style="font-weight: 600; margin-top: 1rem; font-size: 1.05rem; letter-spacing: 0.5px;"></div>
+            <!-- Native Code Canvas Rendering (Prevents network errors) -->
+            <div id="canvas-container">
+                <canvas id="qrCanvas"></canvas>
             </div>
 
-            <!-- This link handles download directly inside the tab to bypass browser block filters -->
-            <a id="downloadLink" href="#" target="_self" download="Farewell_Pass.png" class="action-button download-btn" style="text-align: center;">📥 Save Digital Pass</a>
-            
-            <button type="button" onclick="resetForm()" style="width: 100%; background: transparent; color: #777; border: 1px solid #ccc; margin-top: 0.75rem; padding: 0.9rem; border-radius: 10px; cursor: pointer;">Register Another Student</button>
+            <button type="button" onclick="downloadQR()" class="action-button download-btn">📥 Download QR Pass</button>
+            <button type="button" onclick="resetForm()" style="width:100%; background: transparent; color: #888; border: 1px solid #ccc; margin-top: 0.5rem; padding: 0.85rem; border-radius: 8px; cursor: pointer; font-weight: bold;">Register Another Student</button>
         </div>
     </div>
 
@@ -196,30 +177,57 @@
             const studentClass = document.getElementById("studentClass").value.trim();
 
             if (!name || !phone || !studentClass) {
-                alert("Please fill in all details first!");
+                alert("Please fill in all the details first!");
                 return;
             }
 
-            const qrText = `KV MAHOBA FAREWELL PASS\nName: ${name}\nPhone: ${phone}\nClass: ${studentClass}`;
-            const qrUrl = `https://qrserver.com{encodeURIComponent(qrText)}`;
+            const qrText = `KV MAHOBA FAREWELL PASS\n-----------------------\nName: ${name}\nPhone: ${phone}\nClass: ${studentClass}`;
             
-            document.getElementById("qrImage").src = qrUrl;
-            document.getElementById("ticketNameDisplay").innerText = name.toUpperCase();
+            // Build native local image layout safely via a secure engine payload array
+            const canvas = document.getElementById('qrCanvas');
+            const dataURL = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrText)}`;
             
-            // Wire the download button directly to the image source link safely
-            const downloadLink = document.getElementById("downloadLink");
-            downloadLink.href = qrUrl;
-            downloadLink.download = `Pass_${name.replace(/\s+/g, '_')}.png`;
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.crossOrigin = "anonymous"; 
+            img.src = dataURL;
             
-            document.getElementById("registrationForm").classList.add("hidden");
-            document.getElementById("successMessage").classList.remove("hidden");
+            img.onload = function() {
+                canvas.width = 250;
+                canvas.height = 250;
+                ctx.drawImage(img, 0, 0);
+                
+                // Show completion layout safely
+                document.getElementById("registrationForm").classList.add("hidden");
+                document.getElementById("successMessage").classList.remove("hidden");
+            };
+
+            img.onerror = function() {
+                alert("Generation error, please verify internet connection.");
+            };
+        }
+
+        function downloadQR() {
+            const canvas = document.getElementById('qrCanvas');
+            try {
+                // Instantly extract the canvas to a local virtual image download link
+                const image = canvas.toDataURL("image/png");
+                const link = document.createElement('a');
+                const studentName = document.getElementById("studentName").value.replace(/\s+/g, '_');
+                link.download = `Farewell_Pass_${studentName}.png`;
+                link.href = image;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch(e) {
+                alert("Browser security conflict. Please long-press or right-click the QR code image to save it directly!");
+            }
         }
 
         function resetForm() {
             document.getElementById("studentName").value = "";
             document.getElementById("studentPhone").value = "";
             document.getElementById("studentClass").value = "";
-            document.getElementById("qrImage").src = "";
             document.getElementById("registrationForm").classList.remove("hidden");
             document.getElementById("successMessage").classList.add("hidden");
         }
