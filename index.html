@@ -84,7 +84,8 @@
             box-shadow: 0 0 5px rgba(212, 175, 55, 0.2);
         }
 
-        button {
+        /* Using simple button click events instead of generic form submit actions to prevent redirects */
+        .action-button {
             width: 100%;
             padding: 0.85rem;
             background: linear-gradient(135deg, var(--gold), var(--dark-gold));
@@ -98,16 +99,12 @@
             transition: transform 0.2s ease, opacity 0.2s ease;
         }
 
-        button:active {
+        .action-button:active {
             transform: scale(0.98);
         }
 
         .hidden {
-            display: none;
-        }
-
-        #successMessage {
-            animation: fadeIn 0.5s ease forwards;
+            display: none !important;
         }
 
         .thank-you-text {
@@ -137,41 +134,34 @@
             background: #222;
             color: #fff;
         }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <!-- REGISTRATION FORM -->
+        <!-- REGISTRATION SECTION -->
         <div id="registrationForm">
             <div class="header">
                 <h1>Farewell Party Pass</h1>
                 <h2>Kendriya Vidyalaya Mahoba</h2>
             </div>
             
-            <form id="entryForm" onsubmit="generatePass(event)">
-                <div class="form-group">
-                    <label for="studentName">Full Name</label>
-                    <input type="text" id="studentName" required placeholder="Enter your name">
-                </div>
+            <div class="form-group">
+                <label for="studentName">Full Name</label>
+                <input type="text" id="studentName" placeholder="Enter your name">
+            </div>
 
-                <div class="form-group">
-                    <label for="studentPhone">Phone Number</label>
-                    <input type="tel" id="studentPhone" required pattern="[0-9]{10}" placeholder="10-digit mobile number">
-                </div>
+            <div class="form-group">
+                <label for="studentPhone">Phone Number</label>
+                <input type="tel" id="studentPhone" placeholder="10-digit mobile number">
+            </div>
 
-                <div class="form-group">
-                    <label for="studentClass">Class & Section</label>
-                    <input type="text" id="studentClass" required placeholder="e.g., XII-A">
-                </div>
+            <div class="form-group">
+                <label for="studentClass">Class & Section</label>
+                <input type="text" id="studentClass" placeholder="e.g., XII-A">
+            </div>
 
-                <button type="submit">Register & Generate QR</button>
-            </form>
+            <button type="button" class="action-button" onclick="generatePass()">Register & Generate QR</button>
         </div>
 
         <!-- SUCCESS & QR CODE DISPLAY -->
@@ -184,34 +174,34 @@
                 <img id="qrImage" src="" alt="Student Registration QR Code">
             </div>
 
-            <button onclick="downloadQR()" class="download-btn">📥 Download QR Pass</button>
-            <button onclick="resetForm()" style="background: transparent; color: #888; border: 1px solid #ccc; margin-top: 0.5rem;">Register Another Student</button>
+            <button type="button" onclick="downloadQR()" class="action-button download-btn">📥 Download QR Pass</button>
+            <button type="button" onclick="resetForm()" style="width:100%; background: transparent; color: #888; border: 1px solid #ccc; margin-top: 0.5rem; padding: 0.85rem; border-radius: 8px; cursor: pointer; font-weight: bold;">Register Another Student</button>
         </div>
     </div>
 
     <script>
-        function generatePass(event) {
-            event.preventDefault();
-
-            // Gather inputs
+        function generatePass() {
+            // Pull raw input data safely
             const name = document.getElementById("studentName").value.trim();
             const phone = document.getElementById("studentPhone").value.trim();
             const studentClass = document.getElementById("studentClass").value.trim();
 
-            // Format raw text beautifully so Google Lens interprets it cleanly
+            if (!name || !phone || !studentClass) {
+                alert("Please fill in all the details first!");
+                return;
+            }
+
+            // Structure a crisp text string that scanner apps interpret cleanly as data logs
             const qrText = `KV MAHOBA FAREWELL PASS\n-----------------------\nName: ${name}\nPhone: ${phone}\nClass: ${studentClass}`;
             
-            // Encode data for URL parameters safely
+            // Generate clean QR endpoint payload strings
             const encodedData = encodeURIComponent(qrText);
-
-            // Generate an instant, standalone QR image URL using a high-reliability public API
             const qrUrl = `https://qrserver.com{encodedData}&ecc=H`;
 
-            // Set image source
-            const qrImageElement = document.getElementById("qrImage");
-            qrImageElement.src = qrUrl;
+            // Assign image target safely without reloading the current DOM address space
+            document.getElementById("qrImage").src = qrUrl;
 
-            // UI Transitions
+            // Smooth content toggle
             document.getElementById("registrationForm").classList.add("hidden");
             document.getElementById("successMessage").classList.remove("hidden");
         }
@@ -221,7 +211,7 @@
             if (!qrImageElement.src) return alert("QR Code not ready yet!");
 
             try {
-                // Fetch the image file dynamically to bypass local browser security warnings on download
+                // Safe binary fetching prevents standard sandbox block errors on desktop environments
                 const response = await fetch(qrImageElement.src);
                 const blob = await response.blob();
                 const blobUrl = URL.createObjectURL(blob);
@@ -234,13 +224,14 @@
                 document.body.removeChild(link);
                 URL.revokeObjectURL(blobUrl);
             } catch (error) {
-                // Fallback method if network request fails
                 window.open(qrImageElement.src, '_blank');
             }
         }
 
         function resetForm() {
-            document.getElementById("entryForm").reset();
+            document.getElementById("studentName").value = "";
+            document.getElementById("studentPhone").value = "";
+            document.getElementById("studentClass").value = "";
             document.getElementById("qrImage").src = "";
             document.getElementById("successMessage").classList.add("hidden");
             document.getElementById("registrationForm").classList.remove("hidden");
