@@ -98,6 +98,8 @@
             text-transform: uppercase;
             cursor: pointer;
             margin-top: 1.5rem;
+            display: block;
+            text-decoration: none;
         }
 
         .hidden {
@@ -170,7 +172,7 @@
         <!-- TICKET CONFIRMATION PAGE -->
         <div id="successMessage" class="hidden">
             <div class="thank-you-text">Invitation Verified</div>
-            <p style="color: #666; font-size: 0.9rem;">Your details are locked. Save your entry pass below.</p>
+            <p style="color: #666; font-size: 0.9rem;">Your details are locked. Long-press the QR code or click below to save your pass.</p>
             
             <div id="ticket-view">
                 <div style="font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: #999; margin-bottom: 1rem;">Official Token</div>
@@ -180,7 +182,9 @@
                 <div id="ticketNameDisplay" style="font-weight: 600; margin-top: 1rem; font-size: 1.05rem; letter-spacing: 0.5px;"></div>
             </div>
 
-            <button type="button" onclick="downloadQR()" class="action-button download-btn">📥 Save Digital Pass</button>
+            <!-- This link handles download directly inside the tab to bypass browser block filters -->
+            <a id="downloadLink" href="#" target="_self" download="Farewell_Pass.png" class="action-button download-btn" style="text-align: center;">📥 Save Digital Pass</a>
+            
             <button type="button" onclick="resetForm()" style="width: 100%; background: transparent; color: #777; border: 1px solid #ccc; margin-top: 0.75rem; padding: 0.9rem; border-radius: 10px; cursor: pointer;">Register Another Student</button>
         </div>
     </div>
@@ -197,17 +201,18 @@
             }
 
             const qrText = `KV MAHOBA FAREWELL PASS\nName: ${name}\nPhone: ${phone}\nClass: ${studentClass}`;
+            const qrUrl = `https://qrserver.com{encodeURIComponent(qrText)}`;
             
-            document.getElementById("qrImage").src = `https://qrserver.com{encodeURIComponent(qrText)}`;
+            document.getElementById("qrImage").src = qrUrl;
             document.getElementById("ticketNameDisplay").innerText = name.toUpperCase();
+            
+            // Wire the download button directly to the image source link safely
+            const downloadLink = document.getElementById("downloadLink");
+            downloadLink.href = qrUrl;
+            downloadLink.download = `Pass_${name.replace(/\s+/g, '_')}.png`;
             
             document.getElementById("registrationForm").classList.add("hidden");
             document.getElementById("successMessage").classList.remove("hidden");
-        }
-
-        function downloadQR() {
-            const img = document.getElementById('qrImage');
-            window.open(img.src, '_blank');
         }
 
         function resetForm() {
