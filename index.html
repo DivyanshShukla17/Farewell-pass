@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KV Mahoba - Farewell Entry Pass</title>
+    <!-- Include QR Code Library -->
+    <script src="https://cloudflare.com"></script>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark-gold: #AA7C11;
+            --white: #FFFFFF;
+            --bg: #FAFAFA;
+            --text: #222222;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--white);
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+            color: var(--text);
+        }
+
+        .header h2 {
+            font-size: 1.1rem;
+            color: var(--gold);
+            font-weight: 400;
+            margin-top: 0;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 5px rgba(212, 175, 55, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, var(--gold), var(--dark-gold));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #successMessage {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .thank-you-text {
+            color: var(--dark-gold);
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .download-btn {
+            background: #222;
+            color: #fff;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- REGISTRATION FORM -->
+        <div id="registrationForm">
+            <div class="header">
+                <h1>Farewell Party Pass</h1>
+                <h2>Kendriya Vidyalaya Mahoba</h2>
+            </div>
+            
+            <form id="entryForm" onsubmit="generatePass(event)">
+                <div class="form-group">
+                    <label for="studentName">Full Name</label>
+                    <input type="text" id="studentName" required placeholder="Enter your name">
+                </div>
+
+                <div class="form-group">
+                    <label for="studentPhone">Phone Number</label>
+                    <input type="tel" id="studentPhone" required pattern="[0-9]{10}" placeholder="10-digit mobile number">
+                </div>
+
+                <div class="form-group">
+                    <label for="studentClass">Class & Section</label>
+                    <input type="text" id="studentClass" required placeholder="e.g., XII-A">
+                </div>
+
+                <button type="submit">Register & Generate QR</button>
+            </form>
+        </div>
+
+        <!-- SUCCESS & QR CODE DISPLAY -->
+        <div id="successMessage" class="hidden">
+            <div class="thank-you-text">Thank You!</div>
+            <p style="color: #666; margin-bottom: 1.5rem;">Your registration is successful. Below is your digital entry pass. It contains your details and can be scanned instantly via Google Lens.</p>
+            
+            <!-- QR Target Container -->
+            <div id="qrcode"></div>
+
+            <button onclick="downloadQR()" class="download-btn">📥 Download QR Pass</button>
+            <button onclick="resetForm()" style="background: transparent; color: #888; border: 1px solid #ccc; margin-top: 0.5rem;">Register Another Student</button>
+        </div>
+    </div>
+
+    <script>
+        let qrInstance = null;
+
+        function generatePass(event) {
+            event.preventDefault();
+
+            // Clear previous QR Code if any
+            document.getElementById("qrcode").innerHTML = "";
+
+            // Gather inputs
+            const name = document.getElementById("studentName").value.trim();
+            const phone = document.getElementById("studentPhone").value.trim();
+            const studentClass = document.getElementById("studentClass").value.trim();
+
+            // Format raw text beautifully so Google Lens interprets it cleanly as text notes
+            const qrText = `KV MAHOBA FAREWELL PASS\n-----------------------\nName: ${name}\nPhone: ${phone}\nClass: ${studentClass}`;
+
+            // Generate the QR Code
+            qrInstance = new QRCode(document.getElementById("qrcode"), {
+                text: qrText,
+                width: 200,
+                height: 200,
+                colorDark : "#222222",
+                colorLight : "#FFFFFF",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+
+            // UI Transitions
+            document.getElementById("registrationForm").classList.add("hidden");
+            document.getElementById("successMessage").classList.remove("hidden");
+        }
+
+        function downloadQR() {
+            // Find the image generated inside the placeholder container
+            const qrImg = document.getElementById("qrcode").querySelector("img");
+            if (!qrImg) return alert("QR Code not ready yet!");
+
+            const link = document.createElement("a");
+            link.href = qrImg.src;
+            link.download = `Farewell_Pass_${document.getElementById("studentName").value.replace(/\s+/g, '_')}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function resetForm() {
+            document.getElementById("entryForm").reset();
+            document.getElementById("successMessage").classList.add("hidden");
+            document.getElementById("registrationForm").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
