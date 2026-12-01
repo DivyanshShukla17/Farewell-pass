@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KV Mahoba - Farewell Entry Pass</title>
-    <!-- Include QR Code Library -->
-    <script src="https://cloudflare.com"></script>
     <style>
         :root {
             --gold: #D4AF37;
@@ -70,7 +68,7 @@
             letter-spacing: 0.5px;
         }
 
-        input, select {
+        input {
             width: 100%;
             padding: 0.75rem;
             border: 1px solid #E0E0E0;
@@ -80,7 +78,7 @@
             box-sizing: border-box;
         }
 
-        input:focus, select:focus {
+        input:focus {
             outline: none;
             border-color: var(--gold);
             box-shadow: 0 0 5px rgba(212, 175, 55, 0.2);
@@ -119,13 +117,20 @@
             margin-bottom: 0.5rem;
         }
 
-        #qrcode {
+        #qrcode-container {
             display: flex;
             justify-content: center;
             margin: 2rem 0;
-            padding: 10px;
+            padding: 15px;
             background: white;
+            border: 1px solid #E0E0E0;
             border-radius: 8px;
+        }
+
+        #qrcode-container img {
+            max-width: 100%;
+            height: auto;
+            display: block;
         }
 
         .download-btn {
@@ -175,7 +180,9 @@
             <p style="color: #666; margin-bottom: 1.5rem;">Your registration is successful. Below is your digital entry pass. It contains your details and can be scanned instantly via Google Lens.</p>
             
             <!-- QR Target Container -->
-            <div id="qrcode"></div>
+            <div id="qrcode-container">
+                <img id="qrImage" src="" alt="Student Registration QR Code">
+            </div>
 
             <button onclick="downloadQR()" class="download-btn">📥 Download QR Pass</button>
             <button onclick="resetForm()" style="background: transparent; color: #888; border: 1px solid #ccc; margin-top: 0.5rem;">Register Another Student</button>
@@ -183,52 +190,58 @@
     </div>
 
     <script>
-        let qrInstance = null;
-
         function generatePass(event) {
             event.preventDefault();
-
-            // Clear previous QR Code if any
-            document.getElementById("qrcode").innerHTML = "";
 
             // Gather inputs
             const name = document.getElementById("studentName").value.trim();
             const phone = document.getElementById("studentPhone").value.trim();
             const studentClass = document.getElementById("studentClass").value.trim();
 
-            // Format raw text beautifully so Google Lens interprets it cleanly as text notes
+            // Format raw text beautifully so Google Lens interprets it cleanly
             const qrText = `KV MAHOBA FAREWELL PASS\n-----------------------\nName: ${name}\nPhone: ${phone}\nClass: ${studentClass}`;
+            
+            // Encode data for URL parameters safely
+            const encodedData = encodeURIComponent(qrText);
 
-            // Generate the QR Code
-            qrInstance = new QRCode(document.getElementById("qrcode"), {
-                text: qrText,
-                width: 200,
-                height: 200,
-                colorDark : "#222222",
-                colorLight : "#FFFFFF",
-                correctLevel : QRCode.CorrectLevel.H
-            });
+            // Generate an instant, standalone QR image URL using a high-reliability public API
+            const qrUrl = `https://qrserver.com{encodedData}&ecc=H`;
+
+            // Set image source
+            const qrImageElement = document.getElementById("qrImage");
+            qrImageElement.src = qrUrl;
 
             // UI Transitions
             document.getElementById("registrationForm").classList.add("hidden");
             document.getElementById("successMessage").classList.remove("hidden");
         }
 
-        function downloadQR() {
-            // Find the image generated inside the placeholder container
-            const qrImg = document.getElementById("qrcode").querySelector("img");
-            if (!qrImg) return alert("QR Code not ready yet!");
+        async function downloadQR() {
+            const qrImageElement = document.getElementById("qrImage");
+            if (!qrImageElement.src) return alert("QR Code not ready yet!");
 
-            const link = document.createElement("a");
-            link.href = qrImg.src;
-            link.download = `Farewell_Pass_${document.getElementById("studentName").value.replace(/\s+/g, '_')}.png`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            try {
+                // Fetch the image file dynamically to bypass local browser security warnings on download
+                const response = await fetch(qrImageElement.src);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                
+                const link = document.createElement("a");
+                link.href = blobUrl;
+                link.download = `Farewell_Pass_${document.getElementById("studentName").value.replace(/\s+/g, '_')}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(blobUrl);
+            } catch (error) {
+                // Fallback method if network request fails
+                window.open(qrImageElement.src, '_blank');
+            }
         }
 
         function resetForm() {
             document.getElementById("entryForm").reset();
+            document.getElementById("qrImage").src = "";
             document.getElementById("successMessage").classList.add("hidden");
             document.getElementById("registrationForm").classList.remove("hidden");
         }
