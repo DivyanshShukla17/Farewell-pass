@@ -28,7 +28,7 @@
         }
 
         .container {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             padding: 3rem 2.5rem;
@@ -39,7 +39,6 @@
             max-width: 440px;
             text-align: center;
             box-sizing: border-box;
-            position: relative;
         }
 
         .header h1 {
@@ -152,11 +151,14 @@
             display: flex;
             justify-content: center;
             padding: 10px;
+            background: white;
         }
 
-        canvas {
+        #qrImage {
             max-width: 100%;
             height: auto;
+            display: block;
+            border: 1px solid rgba(0,0,0,0.05);
         }
 
         .download-btn {
@@ -214,7 +216,7 @@
             <div id="ticket-view">
                 <div style="font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: #999; margin-bottom: 1rem;">Official Entry Token</div>
                 <div id="canvas-container">
-                    <canvas id="qrCanvas"></canvas>
+                    <img id="qrImage" src="" alt="Pass QR Code">
                 </div>
                 <div id="ticketNameDisplay" style="font-weight: 600; margin-top: 1rem; font-size: 1.05rem; letter-spacing: 0.5px;"></div>
             </div>
@@ -225,7 +227,6 @@
     </div>
 
     <script>
-        // INSERT YOUR SHEET URL IN THE LINE BELOW
         const googleScriptUrl = "https://script.google.com/macros/s/AKfycbxocvOwc74z2R5-g0IZhSWekApWPPmmeCHm6_Oz9_LsQNmii2L3zulPxCMpnF2NQNIIsQ/exec";
 
         function generatePass() {
@@ -244,6 +245,7 @@
 
             const studentData = { name: name, phone: phone, studentClass: studentClass };
 
+            // 1. Post to spreadsheet
             fetch(googleScriptUrl, {
                 method: "POST",
                 mode: "no-cors",
@@ -251,38 +253,51 @@
                 body: JSON.stringify(studentData)
             })
             .then(() => {
+                // 2. Format pass text
                 const qrText = `KV MAHOBA FAREWELL PASS\n-----------------------\nName: ${name}\nPhone: ${phone}\nClass: ${studentClass}`;
-                const canvas = document.getElementById('qrCanvas');
-                const dataURL = `https://qrserver.com{encodeURIComponent(qrText)}&ecc=H`;
                 
-                const ctx = canvas.getContext('2d');
-                const img = new Image();
-                img.crossOrigin = "anonymous"; 
-                img.src = dataURL;
+                // 3. Render robust native cloud image directly into the DOM tag source placeholder
+                const secureImageSource = `https://qrserver.com{encodeURIComponent(qrText)}&ecc=H`;
                 
-                img.onload = function() {
-                    canvas.width = 250;
-                    canvas.height = 250;
-                    ctx.drawImage(img, 0, 0);
-                    document.getElementById("ticketNameDisplay").innerText = name.toUpperCase();
-                    document.getElementById("registrationForm").classList.add("hidden");
-                    document.getElementById("successMessage").classList.remove("hidden");
-                };
+                document.getElementById("qrImage").src = secureImageSource;
+                document.getElementById("ticketNameDisplay").innerText = name.toUpperCase();
+                
+                // 4. Reveal interface transition
+                document.getElementById("registrationForm").classList.add("hidden");
+                document.getElementById("successMessage").classList.remove("hidden");
             })
             .catch(error => {
                 alert("Database link interrupted. Pass generated offline.");
             });
         }
 
-        function downloadQR() {
-            const canvas = document.getElementById('qrCanvas');
+        async function downloadQR() {
+            const img = document.getElementById('qrImage');
             try {
-                const image = canvas.toDataURL("image/png");
+                const response = await fetch(img.src);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                
                 const link = document.createElement('a');
                 const studentName = document.getElementById("studentName").value.replace(/\s+/g, '_');
                 link.download = `KV_Farewell_Pass_${studentName}.png`;
-                link.href = image;
+                link.href = blobUrl;
                 document.body.appendChild(link);
                 link.click();
-                document.body.removeChild(link);
-            } catch(e) {
+document.body.removeChild(link);
+URL.revokeObjectURL(blobUrl);
+} catch(e) {
+window.open(img.src, '_blank');
+}
+}
+function resetForm() {
+const submitBtn = document.getElementById("submitBtn");
+submitBtn.disabled = false;
+submitBtn.innerText = "Confirm Invitation";
+document.getElementById("studentName").value = "";
+document.getElementById("studentPhone").value = "";
+document.getElementById("studentClass").value = "";
+document.getElementById("qrImage").src = "";
+document.getElementById("registrationForm").classList.remove("hidden");
+document.getElementById("successMessage").classList.add("hidden");
+}
